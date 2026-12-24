@@ -1,0 +1,28 @@
+# Once a month Dependabot opens at most two pull requests: one for the npm
+# packages and one for the GitHub Actions used in .github/workflows.
+# The checks run on them like on any other pull request.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ['*']
+    ignore:
+      # A new major version can change how the site is built. A developer
+      # decides on those, one at a time.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+      # TypeScript stays on 5.9.x.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-minor']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

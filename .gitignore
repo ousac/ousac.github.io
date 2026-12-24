@@ -25,3 +25,10 @@ out
 *.njsproj
 *.sln
 *.sw?
+
+# Local tooling
+.claude/worktrees/
+.superpowers/
+test-results/
+playwright-report/
+*.tsbuildinfo
