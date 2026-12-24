@@ -12,7 +12,6 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  findOrphans,
   findOversized,
   oversizedMessage,
   planImages,
@@ -387,17 +386,6 @@ describe('processSiteLogo', () => {
     expect(await pixelAt(appleIcon, 1, 1)).toEqual([255, 255, 255, 255]);
     expect((await pixelAt(appleIcon, 90, 90))[2]).toBeGreaterThan(200);
   });
-
-  it('says where to get the logo when its original is missing', async () => {
-    const attempt = processSiteLogo(inTmp('no-such-logo.png'), {
-      logo: inTmp('x.webp'),
-      headerLogo: inTmp('y.webp'),
-      icon: inTmp('x.png'),
-    });
-
-    await expect(attempt).rejects.toThrow(/no-such-logo\.png/);
-    await expect(attempt).rejects.toThrow(/shared OUSAC Drive/);
-  });
 });
 
 describe('planImages', () => {
@@ -465,11 +453,11 @@ describe('planImages', () => {
     );
   });
 
-  it('says where to get originals/ when the folder is missing', async () => {
+  it('says how to make originals/ when the folder is missing', async () => {
     const attempt = planImages(inTmp('no-such-folder'), published());
 
     await expect(attempt).rejects.toThrow(/no-such-folder/);
-    await expect(attempt).rejects.toThrow(/shared OUSAC Drive/);
+    await expect(attempt).rejects.toThrow(/Make it at the top of the project/);
   });
 
   it('stops at a file it cannot use, by name', async () => {
@@ -484,42 +472,6 @@ describe('planImages', () => {
     await touch(path.join(lost, 'speekers/sam.jpg'));
 
     await expect(planImages(lost, published())).rejects.toThrow(/speekers/);
-  });
-});
-
-describe('findOrphans', () => {
-  it('lists published images that no original makes any more', async () => {
-    const originals = inTmp('orphans', 'originals');
-    const published = inTmp('orphans', 'public', 'img');
-    await touch(path.join(originals, 'speakers/sam.jpg'));
-    await touch(path.join(published, 'speakers/sam.webp'));
-    await touch(path.join(published, 'speakers/left_last_year.webp'));
-    await touch(path.join(published, 'archive/2024/old.webp'));
-    await touch(path.join(published, 'og-image.png'));
-    await touch(path.join(published, 'universities/crest.png'));
-
-    const plan = await planImages(originals, published);
-
-    expect(await findOrphans(plan, published)).toEqual([
-      path.join(published, 'archive/2024/old.webp'),
-      path.join(published, 'speakers/left_last_year.webp'),
-    ]);
-  });
-
-  it('does not call the only copy unused when just its capital letters differ', async () => {
-    const originals = inTmp('renamed', 'originals');
-    const published = inTmp('renamed', 'public', 'img');
-    await touch(path.join(originals, 'speakers/Sam_Lee.jpg'));
-    // A Mac or Windows computer writes over the old file and keeps its name.
-    await touch(path.join(published, 'speakers/sam_lee.webp'));
-
-    const plan = await planImages(originals, published);
-
-    expect(await findOrphans(plan, published)).toEqual([]);
-  });
-
-  it('finds none when public/img/ has no such folders yet', async () => {
-    expect(await findOrphans([], inTmp('nothing-published'))).toEqual([]);
   });
 });
 

@@ -51,7 +51,8 @@ describe.each(['README.md', 'DEVELOPMENT.md'])('%s', (file) => {
   });
 
   it('names only files and folders that exist', () => {
-    const folders = 'content|src|public|originals|scripts|tests';
+    // Not originals/: that folder is only on a student's own computer.
+    const folders = 'content|src|public|scripts|tests';
     const missing = [
       ...text.matchAll(new RegExp(`\`((?:${folders})/[^\`\\s]*)\``, 'g')),
     ]

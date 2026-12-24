@@ -26,6 +26,9 @@ out
 *.sln
 *.sw?
 
+# Full-size photos and logos. They stay in the shared OUSAC Drive.
+/originals/
+
 # Local tooling
 .claude/worktrees/
 .superpowers/

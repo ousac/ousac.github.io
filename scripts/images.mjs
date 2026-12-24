@@ -1,14 +1,14 @@
 // Makes the small web copies of every image in originals/ and saves them in
-// public/img/. Run it after adding, replacing or removing an original:
+// public/img/. That folder is only on your own computer: put in it just the
+// pictures you want to add or replace. Then run:
 //   npm run images
-// Every image is converted on every run (about 15 seconds), and a file in
-// public/img/ is only rewritten when its picture really changed.
+// Pictures that are already in public/img/ stay as they are.
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import {
   LOGO_FILES,
   SITE_LOGO,
   copyImage,
-  findOrphans,
   planImages,
   processImage,
   processSiteLogo,
@@ -41,20 +41,17 @@ try {
         : await processImage(input, output, kind);
     note(outcome, output);
   }
-  note(
-    await processSiteLogo(path.join(ORIGINALS, SITE_LOGO), siteLogo),
-    Object.values(siteLogo).join(', ')
-  );
+  const siteLogoOriginal = path.join(ORIGINALS, SITE_LOGO);
+  if (existsSync(siteLogoOriginal)) {
+    note(
+      await processSiteLogo(siteLogoOriginal, siteLogo),
+      Object.values(siteLogo).join(', ')
+    );
+  }
 
   console.log(
     `Images: ${count.made} made, ${count.replaced} replaced, ${count.unchanged} unchanged.`
   );
-
-  for (const orphan of await findOrphans(plan, PUBLISHED)) {
-    console.warn(
-      `Warning: ${orphan} has no original in ${ORIGINALS}/ any more. Delete it if the site no longer uses it.`
-    );
-  }
 } catch (error) {
   console.error(`\n${error.message}\n`);
   process.exitCode = 1;

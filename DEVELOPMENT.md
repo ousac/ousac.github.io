@@ -89,7 +89,7 @@ Use small letters and no spaces in file names: `Sam.webp` and `sam.webp` are dif
 
 **In your browser:** open https://squoosh.app and drop the picture in. Turn on **Resize** and type the width from the table, unless the picture is already smaller. Under **Compress**, choose **WebP**. The result must be under 500 KB. If it is not, lower the quality. Download it, rename it, and upload it to the small copy folder on GitHub. Keep the full size in the shared Drive.
 
-**With a command:** put the full-size JPG or PNG in its folder and type `npm run images`. It makes the small copy. Commit both. If GitHub Desktop shows another picture as changed and you did not touch it, do not commit that one: untick it. If it warns that a picture "has no original", leave that picture alone if the site uses it.
+**With a command:** make the folder for the full size on your computer if it is not there, and put the JPG or PNG in it. Type `npm run images`. It makes the small copy. Commit only the small copy: Git ignores `originals/`, so keep the full size in the shared Drive.
 
 ## Add the schedule
 
@@ -155,7 +155,7 @@ Give the new team access to each of these, and check that they can sign in befor
 - [ ] **Domain:** `www.ousac.ca` must be renewed or the site goes offline. Bought from: ______ Renewal date: ______ Which role looks after it (no names, this page is public): ______ On GitHub, under **Settings > Pages**, check that **Enforce HTTPS** is ticked.
 - [ ] **Email:** `info.ousac@gmail.com`, and the phone number or email that recovers it. Every email link on the site goes here, also from universities that want to join.
 - [ ] **Social accounts:** Instagram, LinkedIn, X, YouTube and Linktree.
-- [ ] **Google Drive:** the sponsorship package, photos and programs. They should belong to the shared email, not to one person. Is there a copy of the `originals/` folder too? ______
+- [ ] **Google Drive:** the sponsorship package, photos and programs. They should belong to the shared email, not to one person. The full-size photos and logos are kept only there.
 - [ ] **Forms:** who can open the registration and abstract forms and see the answers.
 - [ ] **The day after each conference:** on GitHub, open **Actions > Deploy to GitHub Pages**, click **Run workflow**, keep the branch on `main` and click the green button. Visitors already see the right page. This updates the copy that some search and AI tools read.
 - [ ] **Turn on required checks, once:** wait until the new site is live and has settled. Then, on GitHub, **Settings > Branches > Add classic branch protection rule**. Type `main`, tick **Require status checks to pass before merging**, and add `check` and `browser tests`.

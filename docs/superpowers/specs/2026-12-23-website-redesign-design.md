@@ -168,7 +168,7 @@ Framer Motion, `FuzzyText`, the shiny button and the current animated menu are r
 - `npm run images` reads the `originals/` folder and writes WebP files into `public/img/`. It fixes rotation and removes metadata such as location.
 - Longest widths: headshots 800px, photos 1600px, logos 480px. SVG logos are kept as they are.
 - A check fails for any image in `public/` over 500 KB and says how to fix it.
-- Originals live in a shared OUSAC Drive. Until OJ confirms a copy exists there, tracked originals move from `public/` to a top-level `originals/` folder, so they leave the site but not the repo.
+- Originals live in the shared OUSAC Drive, not in the repo. `originals/` is a folder on a student's own computer that Git ignores.
 - Test conversions took speaker photos from 48.4 MB to 0.5 MB and gallery photos from 4.9 MB to 1.8 MB.
 
 ## 10. Search and sharing

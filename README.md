@@ -37,7 +37,6 @@ To stop it, click the command window and press Ctrl+C. Next time you need only `
 | `content/clubs.ts` | The member clubs |
 | `content/_template/` | Empty files to copy for a new year |
 | `public/img/` | The small photos and logos the site shows |
-| `originals/` | The full-size photos and logos |
 | `src/` | The code that draws the pages |
 | `scripts/`, `tests/` | The tools and automatic checks |
 

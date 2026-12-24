@@ -69,7 +69,6 @@ const CONVERTED = [
 const CHECKED_FOR_SIZE = [...CONVERTED, '.gif', '.svg', '.bmp'];
 
 const RUN = 'run "npm run images"';
-const FROM_DRIVE = 'Download it from the shared OUSAC Drive';
 const TO_JPG =
   'open it in Preview and export it as JPG (on Windows, open it in Photos and choose "Save as", type .jpg)';
 
@@ -212,13 +211,6 @@ export async function copyImage(input, output) {
  * @returns {Promise<Outcome>}
  */
 export async function processSiteLogo(input, outputs) {
-  await stat(input).catch((error) => {
-    if (!isMissing(error)) throw error;
-    throw new Error(
-      `The site logo ${input} is missing. ${FROM_DRIVE}, put it there, and ${RUN} again.`
-    );
-  });
-
   const badge = await finish(input, sharp(input).trim().png());
   const clear = { r: 0, g: 0, b: 0, alpha: 0 };
   const icon = sharp(badge)
@@ -265,7 +257,7 @@ export async function planImages(originalsDir, publicImgDir) {
   const files = await listFiles(originalsDir).catch((error) => {
     if (!isMissing(error)) throw error;
     throw new Error(
-      `There is no ${originalsDir} folder. ${FROM_DRIVE}, put it at the top of the project, and ${RUN} again.`
+      `There is no ${originalsDir} folder. Make it at the top of the project, put the full-size picture in ${originalsDir}/speakers, archive, clubs or sponsors, and ${RUN} again.`
     );
   });
   const plan = [];
@@ -311,30 +303,6 @@ export async function planImages(originalsDir, publicImgDir) {
   }
 
   return plan;
-}
-
-/**
- * Finds published images that nothing in originals/ makes any more, such as
- * the photo of a speaker whose original was renamed or removed. Names that
- * differ only by capital letters count as the same: after such a rename, a
- * Mac or Windows computer writes over the old file but keeps its old name, so
- * that file is the only copy.
- * @param {{ output: string }[]} plan
- * @param {string} publicImgDir
- * @returns {Promise<string[]>}
- */
-export async function findOrphans(plan, publicImgDir) {
-  const made = new Set(plan.map((image) => image.output.toLowerCase()));
-  const published = await Promise.all(
-    Object.keys(KIND_BY_FOLDER).map(async (folder) => {
-      const files = await filesIn(path.join(publicImgDir, folder));
-      return files.map((file) => path.join(publicImgDir, folder, file));
-    })
-  );
-  return published
-    .flat()
-    .filter((file) => !made.has(file.toLowerCase()))
-    .sort();
 }
 
 /**
