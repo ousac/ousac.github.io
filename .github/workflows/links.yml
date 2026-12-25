@@ -1,0 +1,63 @@
+# Once a week, tries every link on the site that leads to another website
+# (speakers, sponsors, clubs, forms) and lists the ones that no longer work.
+# It only reports: it never stops a pull request or the live site.
+#
+# To read the result: Actions > Link check > the latest run > Summary.
+# To run it now: Actions > Link check > Run workflow.
+name: Link check
+
+on:
+  schedule:
+    # Mondays at 12:00 UTC, the morning in Toronto.
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: links to other websites
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Not checked:
+      # - LinkedIn, Instagram and X, which turn every robot away, so a
+      #   working link would be listed as broken.
+      # - This site's own pages. Links between them are checked on every
+      #   pull request (tests/e2e/links.spec.ts).
+      - name: Check the links
+        id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --scheme https
+            --scheme http
+            --root-dir ${{ github.workspace }}/out
+            --max-retries 2
+            --exclude '^https?://([a-z]+\.)?linkedin\.com'
+            --exclude '^https?://([a-z]+\.)?instagram\.com'
+            --exclude '^https?://(www\.)?(x|twitter)\.com'
+            --exclude '^https?://www\.ousac\.ca'
+            'out/**/*.html'
+          # The list goes in the run's summary. A broken link is not a failure.
+          fail: false
+          jobSummary: true
+
+      - name: Say where to read the result
+        if: ${{ steps.lychee.outputs.exit_code != 0 }}
+        run: echo "::warning title=Some links need a look::Open this run's Summary to see which links did not work. A site that is down for a moment can show up here; a link listed two weeks in a row should be fixed in content/."

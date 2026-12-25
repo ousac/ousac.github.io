@@ -1,35 +1,58 @@
+# Publishes the site when something is merged into main.
+# The checks run first: if one fails, nothing is published and the live
+# site stays as it was.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: ['main']
+  # To publish again by hand: Actions > Deploy to GitHub Pages > Run workflow.
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   deploy:
+    # A run started by hand can pick any branch. Only main is ever published.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Publishing writes the built site to the gh-pages branch.
+    permissions:
+      contents: write
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
+        with:
+          # The steps below never need the write access; only Deploy gets it.
+          persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
-        run: npm run build
+      - name: Check and build
+        run: npm run check
+
+      # Without CNAME the site loses www.ousac.ca; without .nojekyll GitHub
+      # Pages drops the _next folder. Both come from public/.
+      - name: Make sure the domain file and .nojekyll were built
+        run: |
+          cmp public/CNAME out/CNAME
+          test -s out/CNAME
+          test -f out/.nojekyll
+          test -f out/index.html
 
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
