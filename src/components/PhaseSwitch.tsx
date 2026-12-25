@@ -100,12 +100,11 @@ export default function PhaseSwitch({
     () => initialPhase
   );
 
-  // After the view has changed from the built one:
+  // After the view has changed. It can also change to the built one, when the
+  // visitor's clock was behind the build.
   useEffect(() => {
-    if (phase === initialPhase) return;
-
     if (focusWasInside.current) keepFocusIn(container.current);
-    if (loading.current) goToLinkedSection();
+    if (loading.current && phase !== initialPhase) goToLinkedSection();
   }, [phase, initialPhase]);
 
   return (
