@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fconference\u002F[year]","\u002Fconference\u002F[year]\u002Fschedule","\u002Fconference\u002F[year]\u002Fspeakers"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()
