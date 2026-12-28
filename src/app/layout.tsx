@@ -1,63 +1,29 @@
 import type { Metadata } from 'next';
-import { Inter, League_Spartan } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import './globals.css';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import { CURRENT_CONFERENCE } from '@/lib/constants';
-import { OG_IMAGE, SITE_URL } from '@/lib/metadata';
+import SiteFooter from '@/components/SiteFooter';
+import SiteHeader from '@/components/SiteHeader';
+import { settings } from '@/lib/content';
+import { SITE_TITLE, SITE_URL, fitDescription } from '@/lib/metadata';
 
-const inter = Inter({
+// The only font. `wdth` lets headings be wider than body text.
+const archivo = Archivo({
   subsets: ['latin'],
-  variable: '--font-inter',
+  axes: ['wdth'],
+  variable: '--font-archivo',
+  display: 'swap',
 });
 
-const leagueSpartan = League_Spartan({
-  subsets: ['latin'],
-  variable: '--font-league-spartan',
-});
-
+// What a page gets when it sets nothing itself. Real pages set their own
+// with pageMetadata (src/lib/metadata.ts). The icons are icon.png and
+// apple-icon.png in this folder, which Next.js links by itself.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'OUSAC | Ontario Universities Sports Analytics Coalition',
-    template: '%s | OUSAC',
+    default: SITE_TITLE,
+    template: `%s | ${settings.shortName}`,
   },
-  description:
-    'Join us for the premier student-run sports analytics conference in Ontario. Featuring keynote speakers from pro sports and research presentations.',
-  keywords: [
-    'Sports Analytics',
-    'Conference',
-    'Ontario',
-    'OUSAC',
-    'Data Science',
-    'Student Conference',
-    'Toronto',
-    'Waterloo',
-    "Queen's",
-    'York',
-  ],
-  authors: [{ name: 'OUSAC Team' }],
-  creator: 'OUSAC',
-  openGraph: {
-    type: 'website',
-    locale: 'en_CA',
-    url: '/',
-    title: `OUSAC ${CURRENT_CONFERENCE.year} | Ontario Universities Sports Analytics Conference`,
-    description:
-      'The central hub for sports analytics research in Ontario. Connecting students with industry leaders.',
-    siteName: 'OUSAC',
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'OUSAC',
-    description:
-      'The premier student-run sports analytics conference in Ontario.',
-    images: [OG_IMAGE.url],
-  },
-  icons: {
-    icon: '/icon.png', // Next.js specific for app router
-  },
+  description: fitDescription(settings.description),
 };
 
 export default function RootLayout({
@@ -66,13 +32,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${inter.variable} ${leagueSpartan.variable} flex min-h-screen flex-col bg-white font-sans text-gray-900 antialiased`}
-      >
-        <Navbar />
-        <main className="flex-grow pt-[72px]">{children}</main>
-        <Footer />
+    <html lang="en-CA" className={archivo.variable}>
+      <body className="tone-white flex min-h-screen flex-col">
+        {/* Off screen until a keyboard user presses Tab. */}
+        <a
+          href="#content"
+          className="bg-gold text-ink absolute top-2 left-2 z-30 -translate-y-[200%] rounded-sm px-4 py-3 font-bold focus:translate-y-0 print:hidden"
+        >
+          Skip to content
+        </a>
+        <SiteHeader
+          name={settings.shortName}
+          conferenceYear={settings.currentYear}
+        />
+        {/* The only <main>. Pages return sections, never their own <main>. */}
+        <main id="content" tabIndex={-1} className="grow">
+          {children}
+        </main>
+        <SiteFooter />
       </body>
     </html>
   );

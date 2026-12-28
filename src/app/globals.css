@@ -1,168 +1,331 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
 
-/* 
-  OUSAC Theme Configuration
-  We're using Tailwind v4's @theme block to define our custom colors and animations.
+/*
+  The look of the whole site starts here: colours, type sizes and the font.
+  Components use these names (bg-blue, text-lg, max-w-site), so a change here
+  changes every page.
 */
 @theme inline {
-  /* Standard Tailwind variables mapped to our root CSS variables */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  /* Archivo is loaded in src/app/layout.tsx. */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
 
-  /* Our custom OUSAC brand colors */
-  --color-ousac-blue: #004aad;
-  --color-ousac-purple: #6740b4;
-  --color-ousac-gold: #f6cc25;
-  --color-ousac-black: #000000;
-  --color-ousac-white: #ffffff;
+@theme {
+  /* Only these colours exist. Gold is never text, an icon or a button edge
+     on white: it is too faint there. Lilac is for the court lines only. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-blue: #004aad; /* court blue: hero, links, main buttons on white */
+  --color-gold: #f6cc25; /* line gold: main button on blue or purple, coalition band */
+  --color-purple: #6740b4; /* coalition purple: sponsor band */
+  --color-lilac: #a58be0; /* line lilac */
+  /* The court lines on phones, where words sit over them. White words must
+     keep a contrast of 4.5 to 1 on each: not lighter than this. */
+  --color-white-dim: #336ebd;
+  --color-gold-dim: #4a7184;
+  --color-lilac-dim: #4a67c4;
+  --color-ink: #0a1a3c; /* text, footer */
+  --color-pale: #eaf0fa; /* pale blue: alternate sections */
+  /* The same button under the mouse. */
+  --color-gold-hover: #f9db66;
+  --color-blue-hover: #043780;
+  --color-blue-hover-light: #2665b9; /* the one with a white edge */
+  --color-ink-hover: #36435f;
 
-  /* Font assignments */
-  --font-display: var(--font-league-spartan);
-  --font-sans: var(--font-inter);
+  /* Type sizes, in rem so they follow the visitor's text size setting.
+     Nothing is under 16px (1rem); body text is 17px.
+     Heading sizes also have a limit in vw (a share of the screen's width).
+     It is far above the normal size, so it changes nothing for most
+     visitors. A visitor with text set to 200% on a phone gets headings that
+     grow as far as the limit: larger than the text under them, but still
+     small enough to fit their longest word on one line. On wide screens
+     there is room, and they grow all the way. */
+  --text-*: initial;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
+  /* Lead paragraphs. The limit keeps them from outgrowing the heading
+     above them on a phone with very large text. */
+  --text-lg: min(1.1875rem, 11vw);
+  --text-lg--line-height: 1.5;
+  --text-xl: min(1.3125rem, 11vw);
+  --text-xl--line-height: 1.25;
+  /* A speaker's name: shrinks on small phones so a long surname fits. */
+  --text-name: min(clamp(1.0625rem, 5.3vw, 1.3125rem), 11vw);
+  --text-name--line-height: 1.25;
+  --text-2xl: min(1.4375rem, 11vw);
+  --text-2xl--line-height: 1.2;
+  --text-lead: min(clamp(1.3125rem, 2.2vw, 1.625rem), 11vw);
+  --text-lead--line-height: 1.35;
+  /* The heading in the gold band: a little smaller, to fit one line. */
+  --text-band: min(clamp(1.75rem, 3.4vw, 2.5rem), 14vw);
+  --text-band--line-height: 1.1;
+  /* 11.2vw, not more: Linux and Windows draw letters up to half a pixel
+     wider than a Mac does, and "represented?" must still fit one line. */
+  --text-h2: min(clamp(1.875rem, 4vw, 2.875rem), 11.2vw);
+  --text-h2--line-height: 1.08;
+  /* 11.9vw for the same reason ("conferences"). Not under 11.875vw, which is
+     the normal 38px on the smallest phones (320px). */
+  --text-h1: min(clamp(2.375rem, 5.4vw, 4.25rem), 11.9vw);
+  --text-h1--line-height: 1.02;
 
-  /* Custom shadows for cards and subtle UI elements */
-  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-card: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
-  --shadow-glow: 0 0 20px rgba(103, 64, 180, 0.2);
+  /* The space at the left and right edges of every page (px-edge): 24px.
+     The vw limit keeps it from doubling on a phone with very large text,
+     where the width is needed for words. */
+  --spacing-edge: min(1.5rem, 7.5vw);
 
-  /* Smooth entry animations */
-  --animate-fade-in-up: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  --animate-fade-in: fade-in 0.5s ease-out forwards;
+  /* The widest the content gets: 1200px. */
+  --container-site: 75rem;
+}
 
-  @keyframes fade-in-up {
-    0% {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+/* What opens over the page fades in: the phone menu and the photo viewer.
+   What the visitor closes goes at once. */
+@utility appear {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: appear 150ms ease-out;
   }
-  @keyframes fade-in {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 
-/* 
-  Root CSS Variables
-  These define the base look of the site. We've removed dark mode to keep things simple.
-*/
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+/* The court lines of the leading pages draw themselves in once, in 2.4
+   seconds: lilac, then gold, then white. See CourtLines. In a view that
+   PhaseSwitch has changed to they are simply there; they would otherwise
+   start again. */
+@utility draws-in {
+  @media (prefers-reduced-motion: no-preference) {
+    & g > * {
+      animation: draw-line 1.4s ease-out backwards;
+    }
+    & g:nth-child(2) > * {
+      animation-delay: 0.5s;
+    }
+    & g:nth-child(3) > * {
+      animation-delay: 1s;
+    }
+    [data-changed] & g > * {
+      animation: none;
+    }
+  }
+}
+/* One dash as long as the line slides in. The line counts as 1 long
+   (pathLength in CourtLines); the dash and the gap are a little longer, so
+   no dot shows before the line starts. */
+@keyframes draw-line {
+  from {
+    stroke-dasharray: 1.1 1.3;
+    stroke-dashoffset: 1.2;
+  }
+  to {
+    stroke-dasharray: 1.1 1.3;
+    stroke-dashoffset: 0;
+  }
+}
+
+@utility print-color-adjust-exact {
+  print-color-adjust: exact;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  /* From tablets up a page title shares the width with the court lines, so
+     its limit is lower: with text at 200%, "conference" must still fit one
+     line. The normal size (5.4vw at most) stays under it. */
+  @media (width >= 48rem) {
+    :root {
+      --text-h1: min(clamp(2.375rem, 5.4vw, 4.25rem), 6vw);
+    }
   }
+
+  :root {
+    /* How tall the header is on phones: its padding plus the Menu button.
+       The header keeps to it and a full-screen hero leaves room for it, so
+       change it here only. In rem, so it grows with the visitor's text. */
+    --header-height: 4.9rem;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  /* Headings are wide and heavy; text is normal width. */
+  h1,
+  h2 {
+    font-weight: 800;
+    font-stretch: 112%;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: -0.015em;
+  }
+  h3 {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  /* Links are underlined everywhere. Their colour comes from the section
+     they sit in (see the tones below). */
+  a {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+  }
+  /* Not on touch screens, where it would stay after a tap. */
+  @media (hover: hover) {
+    a:hover {
+      text-decoration-thickness: 0.16em;
+    }
+  }
+  /* A press shows at once, on everything that can be pressed. */
+  a:active,
+  button:active {
+    opacity: 0.7;
+  }
+
+  /* All movement on the site is in here or in `appear` and `draws-in` above,
+     so a visitor who asks their device for less movement gets none. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* SectionLink sets this for the moment of the press. */
+    html[data-gliding] {
+      scroll-behavior: smooth;
+    }
+    a,
+    button,
+    a img {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+    a:active,
+    button:active {
+      transition-duration: 0s;
+    }
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  /* The focus ring is two lines, so it shows around anything on any
+     background. Each tone below picks the pair: the outer line stands out
+     from the section, the inner line from a button sitting on it. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--ring-gap);
+  }
+  /* The skip link moves focus to <main>; the whole page needs no ring. */
+  main:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 }
 
-/* Loading Animation - From Uiverse.io by milley69 */
-.loading svg polyline {
-  fill: none;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.loading svg polyline#back {
-  fill: none;
-  stroke: #004aad33;
-}
-
-.loading svg polyline#front {
-  fill: none;
-  stroke: #004aad;
-  stroke-dasharray: 48, 144;
-  stroke-dashoffset: 192;
-  animation: dash_682 1.4s linear infinite;
-}
-
-@keyframes dash_682 {
-  72.5% {
-    opacity: 0;
+@layer components {
+  /* The mark after a link that opens in a new tab. See SiteLink. */
+  .new-tab {
+    white-space: nowrap;
+    /* Joins the mark to the last word, so it never starts a line alone. */
+    &::before {
+      content: '\2060';
+    }
+    svg {
+      display: inline-block;
+      width: 0.62em;
+      height: 0.62em;
+      margin-left: 0.3em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+    }
+    @media print {
+      display: none;
+    }
   }
 
-  to {
-    stroke-dashoffset: 0;
+  /* A tone is a background with the text, link and focus ring colours that
+     are readable on it. Put one on a section and everything inside follows.
+     Light tones get an ink ring with a white gap; dark tones get a gold ring
+     with an ink gap. */
+  .tone-white {
+    background-color: var(--color-white);
+    color: var(--color-ink);
+    --link: var(--color-blue);
+    --ring: var(--color-ink);
+    --ring-gap: var(--color-white);
+  }
+  .tone-pale {
+    background-color: var(--color-pale);
+    color: var(--color-ink);
+    --link: var(--color-blue);
+    --ring: var(--color-ink);
+    --ring-gap: var(--color-white);
+  }
+  .tone-gold {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+    --link: var(--color-ink);
+    --ring: var(--color-ink);
+    --ring-gap: var(--color-white);
+  }
+  .tone-blue {
+    background-color: var(--color-blue);
+    color: var(--color-white);
+    --link: var(--color-white);
+    --ring: var(--color-gold);
+    --ring-gap: var(--color-ink);
+  }
+  .tone-purple {
+    background-color: var(--color-purple);
+    color: var(--color-white);
+    --link: var(--color-white);
+    --ring: var(--color-gold);
+    --ring-gap: var(--color-ink);
+  }
+  .tone-ink {
+    background-color: var(--color-ink);
+    color: var(--color-white);
+    --link: var(--color-white);
+    --ring: var(--color-gold);
+    --ring-gap: var(--color-ink);
+  }
+
+  /* On paper: dark words on white, whatever the tone. Browsers leave
+     background colours out, so white words would not be seen. The parts that
+     are only of use on a screen are hidden where they are written, with
+     print:hidden. */
+  @media print {
+    .tone-white,
+    .tone-pale,
+    .tone-gold,
+    .tone-blue,
+    .tone-purple,
+    .tone-ink {
+      background-color: var(--color-white);
+      color: var(--color-ink);
+      --link: var(--color-ink);
+    }
+    /* A heading is never left alone at the bottom of a sheet. */
+    h1,
+    h2,
+    h3 {
+      break-after: avoid;
+    }
   }
 }

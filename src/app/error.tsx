@@ -1,46 +1,43 @@
-'use client'; // Error components must be Client Components
+'use client'; // Next.js needs the error page to run in the browser.
 
-import React, { useEffect } from 'react';
-import { RefreshCcw, AlertCircle } from 'lucide-react';
-import { AnimatedShinyButton } from '@/components/ui/animated-shiny-button';
+import { useEffect } from 'react';
 
-export default function Error({
-  error,
-  reset,
-}: {
+import { buttonClass } from '@/components/Button';
+import TextPage from '@/components/TextPage';
+import { routes } from '@/lib/routes';
+
+type ErrorPageProps = {
   error: Error & { digest?: string };
+  /** Tries to show the page again. */
   reset: () => void;
-}) {
+};
+
+/**
+ * Shown in place of a page that broke while loading. The details go to the
+ * browser's console for whoever is fixing it; visitors only get a way on.
+ */
+export default function ErrorPage({ error, reset }: ErrorPageProps) {
   useEffect(() => {
-    // Log the error to an error reporting service
     console.error(error);
   }, [error]);
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
-      <div className="mb-6 rounded-full bg-red-50 p-4">
-        <AlertCircle size={48} className="text-red-500" />
-      </div>
-      <h2 className="font-display mb-3 text-3xl font-bold text-gray-900">
-        Something went wrong
-      </h2>
-      <p className="mb-8 max-w-md text-gray-600">
-        We encountered an unexpected error while loading this page. Our team has
-        been notified.
+    <TextPage title="Something went wrong">
+      <p>
+        This page did not load properly. Try again, or start from the homepage.
       </p>
-
-      <div className="flex gap-4">
+      <p className="flex flex-wrap items-center gap-3.5">
         <button
-          onClick={() => reset()}
-          className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-6 py-3 font-medium text-gray-900 shadow-sm transition-colors hover:bg-gray-50"
+          type="button"
+          onClick={reset}
+          className={`cursor-pointer ${buttonClass()}`}
         >
-          <RefreshCcw size={18} />
-          Try Again
+          Try again
         </button>
-        <AnimatedShinyButton url="/" className="rounded-full !px-8 !py-3">
-          Go Home
-        </AnimatedShinyButton>
-      </div>
-    </div>
+        <a href={routes.home} className="inline-block px-2 py-2.5 font-bold">
+          Go to the homepage
+        </a>
+      </p>
+    </TextPage>
   );
 }

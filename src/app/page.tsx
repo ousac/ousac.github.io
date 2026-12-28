@@ -1,154 +1,194 @@
-'use client';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
+import ArchivePhoto from '@/components/ArchivePhoto';
+import Button from '@/components/Button';
+import ClubList from '@/components/ClubList';
+import SponsorBand from '@/components/conference/SponsorBand';
+import DateComingHero from '@/components/home/DateComingHero';
+import LiveHero from '@/components/home/LiveHero';
+import PastHero from '@/components/home/PastHero';
+import UpcomingHero from '@/components/home/UpcomingHero';
+import PhaseSwitch from '@/components/PhaseSwitch';
+import Section from '@/components/Section';
+import { getConferencePhase } from '@/lib/conference-phase';
 import {
-  CURRENT_CONFERENCE,
-  SITE_CONTENT,
-  MEMBER_CLUBS,
-} from '@/lib/constants';
+  clubs,
+  conferences,
+  currentConference,
+  latestSponsors,
+  settings,
+} from '@/lib/content';
+import { finishedConferences } from '@/lib/conference';
+import { highlightsOf, recordedTalksYear } from '@/lib/home';
+import JsonLd from '@/components/JsonLd';
+import { mailto } from '@/lib/mailto';
+import { SITE_TITLE, fitDescription, pageMetadata } from '@/lib/metadata';
+import { organizationJsonLd, websiteJsonLd } from '@/lib/structured-data';
+import { listInWords, numberInWords } from '@/lib/words';
+import { routes } from '@/lib/routes';
+
+export const metadata = pageMetadata({
+  title: SITE_TITLE,
+  absoluteTitle: true,
+  description: fitDescription(settings.description),
+  path: routes.home,
+});
+
+// What member clubs do with each other outside the conference. OUSAC itself
+// does not run competitions: member clubs and outside organizations do.
+const clubActivities = [
+  {
+    title: 'Team up for competitions',
+    text: 'Find teammates for events run by member clubs and outside organizations, such as the MLSE and Canada Basketball data challenges or the Big Data Bowl.',
+  },
+  {
+    title: 'Share what we learn',
+    text: 'Swap tutorials and workshops between clubs.',
+  },
+  {
+    title: 'Hear from professionals',
+    text: 'Attend seminars with people who work in sports analytics.',
+  },
+  {
+    title: 'Present research',
+    text: 'Share your work at our conference and others.',
+  },
+];
+
+// The photo beside "Every conference so far". See ArchivePhoto.
+const AUDIENCE_PHOTO = '/img/archive/2026/DSC05624.webp';
 
 export default function Home() {
+  const { event, schedule, archive } = currentConference;
+  const { year } = event;
+  const newsUrl = settings.socials.instagram;
+
+  // The site is not rebuilt every day, so nothing below is decided from the
+  // build date alone: the parts that depend on the date are in a PhaseSwitch
+  // and the browser keeps them current.
+  const initialPhase = getConferencePhase(event.date, new Date());
+
+  /** "Every conference so far", or nothing while no conference is over. */
+  const lookBack = (currentIsOver: boolean) => {
+    // Oldest first, as a sentence names them.
+    const years = finishedConferences(conferences, year, currentIsOver)
+      .map((conference) => conference.event.year)
+      .reverse();
+    if (years.length === 0) return null;
+
+    return (
+      <Section>
+        <div className="flex flex-wrap items-center gap-12">
+          <ArchivePhoto src={AUDIENCE_PHOTO} />
+          <div className="min-w-0 flex-[1_1_21.25rem]">
+            {/* Each half stays together, so the line never breaks after "Every". */}
+            <h2>
+              <span className="inline-block">Every conference</span>{' '}
+              <span className="inline-block">so far</span>
+            </h2>
+            <p className="mt-4.5 mb-6 max-w-[30rem]">
+              Look back at OUSAC {listInWords(years)}.
+            </p>
+            <Button href={routes.past}>Browse past conferences</Button>
+          </div>
+        </div>
+      </Section>
+    );
+  };
+
+  // One view for every state before the conference is over, so PhaseSwitch
+  // leaves it alone when the day arrives.
+  const lookBackBefore = lookBack(false);
+
   return (
-    <main className="bg-background flex min-h-screen flex-col pt-[72px]">
-      {/* Hero Section */}
-      <section className="bg-primary relative flex min-h-screen items-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <div className="from-primary via-primary/80 absolute inset-0 z-10 bg-gradient-to-r to-transparent"></div>
-          <Image
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6xvV5_xjPQ9GgHDergqlXjI42yicBWuhFiHytIKuS-kPx5qhNfFk03CbasiHoqgNggv35Bv4P6A-0PceHNOM8dlwB4so0oI61Cp0G-HcbQlaVJ0d5f_1Lb6Ls0w6Es9VpsSBqAMxZxLrZIvUmWOQqIQHX8XzTFx9bLNjI8PyKVn3myNfywWLyQWC6xnGBNfhVzn3FCfm-tm5OvwSa0W4nvV-cRFt4CRT0x8N5fm-hmx9nj-3983TkFjuRdXJzQDFsJF4P4oHpsy_u"
-            alt="Dynamic wide-angle shot of a professional basketball arena court"
-            fill
-            className="object-cover opacity-40 grayscale"
-            unoptimized
-          />
-        </div>
-        <div className="relative z-20 mx-auto w-full max-w-7xl px-8">
-          <div className="max-w-3xl">
-            <span className="mb-6 inline-block rounded-full bg-blue-700 px-4 py-1 font-sans text-xs font-bold tracking-widest text-white uppercase">
-              Precision in Performance
-            </span>
-            <div className="mb-6 flex flex-col gap-1">
-              <span className="font-sans text-xs font-bold tracking-widest text-[#4069f2] uppercase">
-                Save the Date
-              </span>
-              <span className="font-display text-xl font-bold text-white sm:text-2xl">
-                {CURRENT_CONFERENCE.date} &mdash; {CURRENT_CONFERENCE.location}
-              </span>
-              <span className="font-sans text-xs font-semibold tracking-wide text-slate-400">
-                Registration opening soon
-              </span>
-            </div>
-            <h1 className="font-display mb-8 text-4xl leading-[0.9] font-black tracking-tighter text-white uppercase md:text-6xl">
-              ONTARIO UNIVERSITIES
-              <br />
-              <span className="text-[#4069f2]">SPORTS ANALYTICS</span>
-              <br />
-              COALITION.
-            </h1>
-            <p className="mb-10 max-w-xl font-sans text-lg leading-relaxed text-slate-300">
-              The central hub for sports analytics research in Ontario.
-              Connecting students from across the province with professional
-              industry leaders.
-            </p>
-            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-              <a
-                href={SITE_CONTENT.socials.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-display rounded-full bg-blue-700 px-8 py-4 text-center font-bold tracking-tight text-white uppercase shadow-xl shadow-blue-700/20 transition-all hover:bg-blue-600"
-              >
-                Follow us on Instagram
-              </a>
-              <a
-                href={SITE_CONTENT.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-display rounded-full bg-[#0077b5] px-8 py-4 text-center font-bold tracking-tight text-white uppercase shadow-xl shadow-[#0077b5]/20 transition-all hover:bg-[#006097]"
-              >
-                Follow us on LinkedIn
-              </a>
-              <Link
-                href="/past-conferences"
-                className="font-display rounded-full border border-white/20 bg-transparent px-8 py-4 text-center font-bold tracking-tight text-white uppercase backdrop-blur-sm transition-all hover:bg-white/10"
-              >
-                View Past Conference
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+    <>
+      <JsonLd data={organizationJsonLd(settings)} />
+      <JsonLd data={websiteJsonLd(settings)} />
 
-      {/* Participating Universities */}
-      <section className="bg-[#f2f3ff] py-16">
-        <div className="mx-auto max-w-7xl px-8">
-          <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <h2 className="font-display mb-2 text-4xl font-extrabold tracking-tight text-[#000a1e]">
-                PARTICIPATING UNIVERSITIES
-              </h2>
-              <div className="h-1 w-20 bg-blue-700"></div>
-            </div>
-            <p className="font-sans text-sm font-semibold tracking-widest text-slate-600 uppercase">
-              Founded on Institutional Excellence
-            </p>
-          </div>
-          <div className="grid grid-cols-2 items-center gap-8 md:grid-cols-5">
-            {MEMBER_CLUBS.map((club) => (
-              <div
-                key={club.id}
-                className="group relative flex h-40 items-center justify-center overflow-hidden rounded-xl bg-[#dae2fd] p-6 transition-all duration-300 hover:shadow-lg"
-              >
-                <div className="relative h-24 w-full transform transition-all duration-300 group-hover:scale-105">
-                  <Image
-                    src={club.universityLogo}
-                    alt={club.name}
-                    fill
-                    className="object-contain drop-shadow-sm filter group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]"
-                  />
-                </div>
-              </div>
+      {/* The top of the page follows the conference date. See PhaseSwitch. */}
+      <PhaseSwitch
+        date={event.date}
+        initialPhase={initialPhase}
+        views={{
+          tba: <DateComingHero year={year} newsUrl={newsUrl} />,
+          upcoming: (
+            <UpcomingHero
+              event={event}
+              talksYear={recordedTalksYear(conferences, year)}
+            />
+          ),
+          live: <LiveHero event={event} hasSchedule={Boolean(schedule)} />,
+          past: (
+            <PastHero
+              year={year}
+              date={event.date}
+              {...highlightsOf(archive)}
+              newsUrl={newsUrl}
+            />
+          ),
+        }}
+      />
+
+      <Section
+        tone="gold"
+        title={`We’re a coalition of ${numberInWords(clubs.length)} university clubs`}
+        action={
+          <Button href="#clubs" variant="ink">
+            Find your club
+          </Button>
+        }
+      >
+        <p className="max-w-[37.5rem] text-lg">
+          The {settings.name} ({settings.shortName}) runs a yearly student
+          conference. The rest of the year, our clubs learn and build together.
+        </p>
+      </Section>
+
+      <Section>
+        <div className="flex flex-wrap gap-x-16 gap-y-9">
+          <h2 className="flex-[1_1_18.75rem]">What the clubs do together</h2>
+          <ul className="grid flex-[2_1_30rem] grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-x-10 gap-y-8">
+            {clubActivities.map((activity) => (
+              <li key={activity.title}>
+                <h3>{activity.title}</h3>
+                <p className="mt-2">{activity.text}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-      </section>
+      </Section>
 
-      {/* CTA Section */}
-      <section className="relative bg-[#000a1e] py-16">
-        <div className="relative z-10 mx-auto max-w-7xl px-8">
-          <div className="relative flex flex-col items-center justify-between gap-12 overflow-hidden rounded-3xl bg-white p-12 shadow-2xl md:flex-row md:p-20">
-            <div className="absolute top-0 right-0 -mt-32 -mr-32 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl"></div>
-            <div className="relative z-10 max-w-xl">
-              <h2 className="font-display mb-6 text-4xl leading-tight font-black text-[#000a1e] md:text-5xl">
-                Ready to redefine the{' '}
-                <span className="text-blue-700">standard</span> of excellence?
-              </h2>
-              <p className="font-sans text-lg text-slate-600">
-                Whether you&apos;re a student, professor, or industry leader,
-                the Ontario Universities Sports Analytics Coalition is your
-                gateway to the future of the game.
-              </p>
-            </div>
-            <div className="relative z-10 flex w-full flex-col gap-4 md:w-auto">
-              <a
-                href="https://linktr.ee/ousac"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-display rounded-full bg-[#000a1e] px-10 py-5 text-center font-bold tracking-tight text-white uppercase shadow-lg transition-transform hover:scale-105"
-              >
-                Get Involved
-              </a>
-              <a
-                href={`mailto:info.ousac@gmail.com?subject=Partnership%20Inquiry%20-%20OUSAC%20${CURRENT_CONFERENCE.year}`}
-                className="font-display rounded-full border-2 border-[#000a1e] bg-white px-10 py-5 text-center font-bold tracking-tight text-[#000a1e] uppercase transition-colors hover:bg-[#000a1e]/5"
-              >
-                Partner Inquiry
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+      <Section id="clubs" tone="pale" title="Find your club">
+        <ClubList clubs={clubs} />
+        <p className="mt-9 max-w-[38.75rem]">
+          Is your university missing?{' '}
+          <a
+            href={mailto(settings.email, settings.emailSubjects.clubs)}
+            className="font-bold"
+          >
+            Bring your club into the coalition
+          </a>
+        </p>
+      </Section>
+
+      {/* Names the years that are over, so it gains the current year the
+          day after the conference, as the list at /conference/#past does. */}
+      <PhaseSwitch
+        date={event.date}
+        initialPhase={initialPhase}
+        views={{
+          tba: lookBackBefore,
+          upcoming: lookBackBefore,
+          live: lookBackBefore,
+          past: lookBack(true),
+        }}
+      />
+
+      {latestSponsors.sponsors.length > 0 && (
+        <SponsorBand
+          year={latestSponsors.year}
+          sponsors={latestSponsors.sponsors}
+          buttonLabel="Become a sponsor"
+        />
+      )}
+    </>
   );
 }
