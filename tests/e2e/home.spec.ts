@@ -36,7 +36,7 @@ import {
 } from './helpers';
 
 const { event, schedule, archive } = currentConference;
-const { year, registration } = event;
+const { year, registration, abstracts } = event;
 const registrationIsOpen = registration.status === 'open';
 
 const UPCOMING = 'Ontario’s student sports analytics conference';
@@ -218,7 +218,16 @@ test.describe('with the conference date announced', () => {
     if (event.city) {
       await expect(hero(page)).toContainText(`${event.city}, Ontario`);
     }
-    await expect(details).toHaveAttribute('href', conferenceRoute(year));
+    const abstractsAreOpen = abstracts.status === 'open';
+    // While both forms are open, "Present your research" leads to that page.
+    if (!(registrationIsOpen && abstractsAreOpen)) {
+      await expect(details).toHaveAttribute('href', conferenceRoute(year));
+    }
+    if (abstractsAreOpen) {
+      await expect(
+        hero(page).getByRole('link', { name: 'Present your research' })
+      ).toHaveAttribute('href', `${conferenceRoute(year)}#present`);
+    }
 
     if (registrationIsOpen) {
       await expect(links.first()).toHaveText(newTab('Register'));
@@ -232,6 +241,10 @@ test.describe('with the conference date announced', () => {
         ? 'Registration is closed.'
         : 'Registration has not opened yet.'
     );
+    if (abstractsAreOpen) {
+      await expect(links).toHaveCount(2);
+      return;
+    }
     const talksYear = recordedTalksYear(conferences, year);
     if (talksYear) {
       await expect(

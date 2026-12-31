@@ -101,7 +101,7 @@ Use small letters and no spaces in file names: `Sam.webp` and `sam.webp` are dif
 ## Open and close registration and abstracts
 
 1. In your browser, open the year's `event.ts` and find the `registration` or `abstracts` line.
-2. To open it, write `registration: { status: 'open', url: 'https://...', deadline: '2028-03-10' },`. The `url` is the link to your form. You can leave out the deadline. When registration opens, also update `cost` with the price. When abstracts open, also write this year's terms in `abstractTerms`: what to send in, and what selected students get. Until then the page shows the last terms, labelled with their year.
+2. To open it, write `registration: { status: 'open', url: 'https://...', deadline: '2028-03-10' },`. The `url` is the link to your form. You can leave out the deadline. When registration opens, also update `cost` with the price. When abstracts open, also write this year's terms in `abstractTerms`: what to send in, and what selected students get. Until then the page shows the last terms, labelled with their year. While abstracts are open, the homepage also shows a **Present your research** button.
 3. To say what it costs, who can attend, or that people can join online, write a sentence in `cost`, `whoCanAttend` or `online` in the same file. Leave them out until they are decided. The page shows them until the conference day.
 4. The day after the deadline, change `'open'` to `'closed'`. Put a reminder in your calendar.
 

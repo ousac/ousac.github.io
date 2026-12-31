@@ -33,14 +33,17 @@ export const event: ConferenceEvent = {
   // The site does not close by itself after the deadline. Change the status
   // to 'closed' yourself.
   registration: { status: 'not-open' },
-  abstracts: { status: 'not-open' },
+  abstracts: {
+    status: 'open',
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSfhPbjiI0xIcbApxhtG0wZMycWrBw_m5oNnhyino84PY8uICg/viewform',
+    deadline: '2027-02-12',
+  },
   // Shown until the conference day. Change them when more is known, and the
   // cost when registration opens.
   cost: 'Not announced yet.',
   whoCanAttend:
     'Open to students, professionals and anyone else who is interested.',
   online: 'There will be an online option. Details to come.',
-  // Until this year's terms are written here, the page shows the last ones,
-  // labelled with their year. Remove the // and write what is true this year:
-  // abstractTerms: 'What to send in, and what selected students get.',
+  abstractTerms:
+    'Give a 10-minute, in-person talk on your sports analytics research, such as a past data competition entry or another project. There are two tracks: high school and undergraduate students, and graduate students and non-students. Send an abstract of up to 500 words. Slots are limited, and late submissions may not be considered. If you are selected, we will contact you by February 18. Outstanding presentations will be recognized at the conference.',
 };

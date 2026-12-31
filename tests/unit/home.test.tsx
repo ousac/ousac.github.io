@@ -79,6 +79,48 @@ describe('UpcomingHero', () => {
     expect(textOf(hero)).not.toContain('Registration is closed.');
   });
 
+  it('invites research instead of last year’s talks while abstracts are open', () => {
+    const abstracts = {
+      status: 'open' as const,
+      url: 'https://example.com/abstracts',
+    };
+    expect(
+      linksOf(<UpcomingHero event={{ ...event, abstracts }} talksYear={2026} />)
+    ).toEqual([
+      'See conference details -> /conference/2027/',
+      'Present your research -> /conference/2027/#present',
+    ]);
+    // With registration open as well there are still two buttons.
+    const registration = {
+      status: 'open' as const,
+      url: 'https://example.com/form',
+    };
+    expect(
+      linksOf(
+        <UpcomingHero
+          event={{ ...event, abstracts, registration }}
+          talksYear={2026}
+        />
+      )
+    ).toEqual([
+      `${newTab('Register')} -> https://example.com/form`,
+      'Present your research -> /conference/2027/#present',
+    ]);
+  });
+
+  it('brings last year’s talks back once abstracts close', () => {
+    const abstracts = {
+      status: 'closed' as const,
+      url: 'https://example.com/abstracts',
+    };
+    expect(
+      linksOf(<UpcomingHero event={{ ...event, abstracts }} talksYear={2026} />)
+    ).toEqual([
+      'See conference details -> /conference/2027/',
+      'Watch the 2026 talks -> /conference/2026/#highlights',
+    ]);
+  });
+
   it('says when registration has closed', () => {
     const hero = (
       <UpcomingHero
