@@ -3,4 +3,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"year","t":"d","k":"2025","s":["data-challenge","schedule","speakers","sponsors","student-competition","venue"]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"conference","h":262240,"c":"$Q2"}]]
-0:{"b":"LQhqOy859lzUFPDQLzEWH","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"NlW_nxT3fysjQ0w-Ss-E2","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
