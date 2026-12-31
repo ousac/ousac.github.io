@@ -10,7 +10,7 @@ type UpcomingHeroProps = {
   event: ConferenceEvent;
   /**
    * The newest earlier year with recorded talks, if there is one. Offered
-   * until registration opens; the hero keeps to two buttons.
+   * until registration or abstracts open; the hero keeps to two buttons.
    */
   talksYear?: number;
 };
@@ -26,9 +26,15 @@ function registrationNote({
 
 /** Leads the homepage before the conference day. */
 export default function UpcomingHero({ event, talksYear }: UpcomingHeroProps) {
-  const { registration, year } = event;
+  const { abstracts, registration, year } = event;
   // The form's address while registration is open.
   const registerUrl = registration.status === 'open' && registration.url;
+  // How presenting works comes first; the form is one click further.
+  const presentButton = abstracts.status === 'open' && abstracts.url && (
+    <Button href={`${conferenceRoute(year)}#present`} variant="outline">
+      Present your research
+    </Button>
+  );
 
   return (
     <Hero
@@ -41,23 +47,26 @@ export default function UpcomingHero({ event, talksYear }: UpcomingHeroProps) {
             <Button href={registerUrl} variant="gold">
               Register
             </Button>
-            <Button href={conferenceRoute(year)} variant="outline">
-              See conference details
-            </Button>
+            {presentButton || (
+              <Button href={conferenceRoute(year)} variant="outline">
+                See conference details
+              </Button>
+            )}
           </>
         ) : (
           <>
             <Button href={conferenceRoute(year)} variant="gold">
               See conference details
             </Button>
-            {talksYear && (
-              <Button
-                href={`${conferenceRoute(talksYear)}#highlights`}
-                variant="outline"
-              >
-                Watch the {talksYear} talks
-              </Button>
-            )}
+            {presentButton ||
+              (talksYear && (
+                <Button
+                  href={`${conferenceRoute(talksYear)}#highlights`}
+                  variant="outline"
+                >
+                  Watch the {talksYear} talks
+                </Button>
+              ))}
           </>
         )
       }
